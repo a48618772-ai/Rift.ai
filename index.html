@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rift.ai — Your ops team, automated.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--black:#0a0a0a;--white:#f5f2eb;--accent:#c8f53d;--radius:4px}
+  body{background:var(--black);color:var(--white);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden}
+  .noise{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px}
+  .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 2rem}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:2rem 0;border-bottom:1px solid #1f1f1f}
+  .logo{font-size:1.25rem;font-weight:800;letter-spacing:-0.02em}
+  .logo span{color:var(--accent)}
+  .nav-pill{background:#1a1a1a;border:1px solid #2a2a2a;padding:.4rem 1rem;border-radius:2rem;font-family:'DM Mono',monospace;font-size:.75rem;color:#888}
+  .hero{padding:7rem 0 5rem;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+  .eyebrow{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.15em;color:var(--accent);text-transform:uppercase;margin-bottom:1.5rem;display:flex;align-items:center;gap:.5rem}
+  .eyebrow::before{content:'';display:inline-block;width:2rem;height:1px;background:var(--accent)}
+  h1{font-size:clamp(2.5rem,5vw,4.5rem);font-weight:800;line-height:1.0;letter-spacing:-0.04em;margin-bottom:2rem}
+  h1 em{font-style:normal;color:var(--accent);display:block}
+  .hero-sub{color:#888;font-size:1.1rem;line-height:1.7;font-weight:400;max-width:38ch}
+  .waitlist-card{background:#111;border:1px solid #222;border-radius:12px;padding:2.5rem;position:relative;overflow:hidden}
+  .waitlist-card::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;border-radius:50%;background:rgba(200,245,61,0.08)}
+  .waitlist-card h3{font-size:1.2rem;font-weight:700;margin-bottom:.5rem}
+  .waitlist-card>p{color:#666;font-size:.9rem;margin-bottom:1.5rem;font-family:'DM Mono',monospace}
+  .input-row{display:flex;flex-direction:column;gap:.75rem}
+  .field input{width:100%;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:var(--radius);padding:.75rem 1rem;color:var(--white);font-family:'Syne',sans-serif;font-size:.9rem;transition:border-color .2s}
+  .field input:focus{outline:none;border-color:var(--accent)}
+  .field input::placeholder{color:#444}
+  .cta-btn{width:100%;background:var(--accent);color:#0a0a0a;border:none;padding:.9rem 1.5rem;border-radius:var(--radius);font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;transition:opacity .2s,transform .1s;letter-spacing:-0.01em}
+  .cta-btn:hover{opacity:.9}
+  .cta-btn:active{transform:scale(0.99)}
+  .cta-btn:disabled{opacity:.5;cursor:not-allowed}
+  .err-msg{font-family:'DM Mono',monospace;font-size:.75rem;color:#ff6b6b;margin-top:.4rem;display:none}
+  .social-proof{display:flex;align-items:center;gap:.75rem;margin-top:1.25rem}
+  .avatars{display:flex}
+  .av{width:26px;height:26px;border-radius:50%;border:2px solid #111;margin-left:-6px;font-size:.6rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .av:first-child{margin-left:0}
+  .av1{background:#3a5a8a;color:#9ac4f5}.av2{background:#5a3a6a;color:#d5a0f0}.av3{background:#3a6a4a;color:#8ad4a0}.av4{background:#6a4a3a;color:#f0b890}
+  .social-proof span{font-size:.8rem;color:#666;font-family:'DM Mono',monospace}
+  .social-proof strong{color:#999}
+  .success-state{display:none;text-align:center;padding:1rem 0}
+  .success-icon{font-size:2rem;margin-bottom:.75rem}
+  .success-state h4{font-size:1.1rem;font-weight:700;margin-bottom:.5rem}
+  .success-state p{color:#666;font-size:.85rem;font-family:'DM Mono',monospace}
+  .queue-num{color:var(--accent);font-weight:700}
+  .divider{height:1px;background:linear-gradient(to right,transparent,#222,transparent);margin:4rem 0}
+  .section-label{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.2em;color:#444;text-transform:uppercase;margin-bottom:2.5rem}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#1a1a1a;border:1px solid #1a1a1a;border-radius:12px;overflow:hidden}
+  .card{background:var(--black);padding:2rem;transition:background .2s}
+  .card:hover{background:#0f0f0f}
+  .card-icon{width:40px;height:40px;border-radius:8px;background:#151515;border:1px solid #222;display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem;font-size:1.2rem}
+  .card h4{font-size:1rem;font-weight:700;margin-bottom:.6rem;letter-spacing:-0.02em}
+  .card p{font-size:.85rem;color:#555;line-height:1.6;font-weight:400}
+  .card-tag{display:inline-block;margin-top:1rem;font-family:'DM Mono',monospace;font-size:.65rem;color:var(--accent);letter-spacing:.05em}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;margin-top:2.5rem;counter-reset:step}
+  .step{counter-increment:step}
+  .step::before{content:counter(step,decimal-leading-zero);font-family:'DM Mono',monospace;font-size:.7rem;color:#333;display:block;margin-bottom:.75rem}
+  .step-line{width:100%;height:1px;background:#1a1a1a;margin-bottom:1rem}
+  .step h4{font-size:.95rem;font-weight:700;margin-bottom:.5rem;letter-spacing:-0.01em}
+  .step p{font-size:.8rem;color:#555;line-height:1.6;font-weight:400}
+  .ticker{overflow:hidden;border-top:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a;padding:.6rem 0;margin:3rem 0}
+  .ticker-track{display:flex;gap:3rem;animation:tick 18s linear infinite;width:max-content}
+  .ticker-item{font-family:'DM Mono',monospace;font-size:.7rem;color:#333;white-space:nowrap;letter-spacing:.05em}
+  .ticker-item.accent{color:var(--accent)}
+  @keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  footer{border-top:1px solid #141414;padding:2rem 0;display:flex;align-items:center;justify-content:space-between}
+  footer p{font-family:'DM Mono',monospace;font-size:.7rem;color:#333}
+  @media(max-width:700px){
+    .hero{grid-template-columns:1fr;gap:2.5rem;padding:4rem 0 3rem}
+    .cards{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    footer{flex-direction:column;gap:1rem;text-align:center}
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">rift<span>.</span>ai</div>
+    <div class="nav-pill">Early Access · Limited Spots</div>
+  </nav>
+  <section class="hero">
+    <div>
+      <div class="eyebrow">AI Automation Platform</div>
+      <h1>Your ops team,<em>automated.</em></h1>
+      <p class="hero-sub">Rift connects your tools, learns your workflows, and executes tasks autonomously — so your team focuses on what actually matters.</p>
+    </div>
+    <div class="waitlist-card">
+      <h3>Join the waitlist</h3>
+      <p>Be first in line — launching Q3 2026</p>
+      <div class="input-row" id="form-state">
+        <div class="field">
+          <input type="text" id="fname" placeholder="Your name" autocomplete="off" />
+        </div>
+        <div class="field">
+          <input type="email" id="femail" placeholder="Work email" autocomplete="off" />
+          <div class="err-msg" id="err-msg">Please enter a valid email address.</div>
+        </div>
+        <div class="field">
+          <input type="text" id="fco" placeholder="Company (optional)" autocomplete="off" />
+        </div>
+        <button class="cta-btn" id="join-btn" onclick="handleJoin()">Reserve my spot →</button>
+        <div class="err-msg" id="api-err"></div>
+        <div class="social-proof">
+          <div class="avatars">
+            <div class="av av1">JM</div>
+            <div class="av av2">SR</div>
+            <div class="av av3">TK</div>
+            <div class="av av4">AL</div>
+          </div>
+          <span><strong id="count">412</strong> people already waiting</span>
+        </div>
+      </div>
+      <div class="success-state" id="success-state">
+        <div class="success-icon">✦</div>
+        <h4>You're on the list!</h4>
+        <p>You're <span class="queue-num" id="queue-pos">#413</span> in queue.<br>We'll reach out before launch.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item accent">✦ Workflow Automation</span>
+    <span class="ticker-item">— Email Triage</span>
+    <span class="ticker-item accent">✦ CRM Updates</span>
+    <span class="ticker-item">— Lead Routing</span>
+    <span class="ticker-item accent">✦ Document Processing</span>
+    <span class="ticker-item">— Slack Summaries</span>
+    <span class="ticker-item accent">✦ Data Sync</span>
+    <span class="ticker-item">— Report Generation</span>
+    <span class="ticker-item accent">✦ Customer Onboarding</span>
+    <span class="ticker-item">— Invoice Processing</span>
+    <span class="ticker-item accent">✦ Workflow Automation</span>
+    <span class="ticker-item">— Email Triage</span>
+    <span class="ticker-item accent">✦ CRM Updates</span>
+    <span class="ticker-item">— Lead Routing</span>
+    <span class="ticker-item accent">✦ Document Processing</span>
+    <span class="ticker-item">— Slack Summaries</span>
+    <span class="ticker-item accent">✦ Data Sync</span>
+    <span class="ticker-item">— Report Generation</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <section style="padding:3rem 0">
+    <div class="section-label">What Rift handles</div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">✉️</div>
+        <h4>Inbox & Comms</h4>
+        <p>Triage emails, draft replies, escalate urgent threads — all without opening a single tab.</p>
+        <span class="card-tag">EMAIL · SLACK · TEAMS</span>
+      </div>
+      <div class="card">
+        <div class="card-icon">🗄️</div>
+        <h4>CRM & Data</h4>
+        <p>Enrich leads, update records, sync data across platforms automatically on trigger.</p>
+        <span class="card-tag">SALESFORCE · HUBSPOT · NOTION</span>
+      </div>
+      <div class="card">
+        <div class="card-icon">📄</div>
+        <h4>Documents & Reports</h4>
+        <p>Generate weekly digests, process invoices, extract structured data from PDFs.</p>
+        <span class="card-tag">PDF · SHEETS · DRIVE</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section style="padding:4rem 0">
+    <div class="section-label">How it works</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-line"></div>
+        <h4>Connect your stack</h4>
+        <p>Link your tools in minutes via pre-built integrations. No code needed.</p>
+      </div>
+      <div class="step">
+        <div class="step-line"></div>
+        <h4>Describe the task</h4>
+        <p>Tell Rift what to do in plain language. It maps the logic automatically.</p>
+      </div>
+      <div class="step">
+        <div class="step-line"></div>
+        <h4>Rift learns & runs</h4>
+        <p>It executes, monitors, and improves over time with each iteration.</p>
+      </div>
+      <div class="step">
+        <div class="step-line"></div>
+        <h4>You stay in control</h4>
+        <p>Full audit log. Approval gates. Human-in-the-loop when it matters.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="logo">rift<span>.</span>ai</div>
+    <p>© 2026 Rift Technologies · hello@rift.ai</p>
+  </footer>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://dfhzpfbakhfrzifphjkk.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_GCsytTW6KFKrsBJWd8Ec0Q_iJnxPwMu';
+  let count = 412;
+
+  async function handleJoin() {
+    const name = document.getElementById('fname').value.trim();
+    const email = document.getElementById('femail').value.trim();
+    const company = document.getElementById('fco').value.trim();
+    const errMsg = document.getElementById('err-msg');
+    const apiErr = document.getElementById('api-err');
+    const btn = document.getElementById('join-btn');
+
+    errMsg.style.display = 'none';
+    apiErr.style.display = 'none';
+
+    if (!name) { document.getElementById('fname').focus(); return; }
+    if (!email || !email.includes('@') || !email.includes('.')) {
+      errMsg.style.display = 'block';
+      document.getElementById('femail').focus();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ name, email, company: company || null })
+      });
+
+      if (res.status === 201 || res.ok) {
+        count++;
+        document.getElementById('count').textContent = count;
+        document.getElementById('queue-pos').textContent = '#' + count;
+        document.getElementById('form-state').style.display = 'none';
+        document.getElementById('success-state').style.display = 'block';
+      } else {
+        const data = await res.json().catch(() => ({}));
+        if (data.code === '23505') {
+          apiErr.textContent = 'This email is already on the waitlist!';
+        } else {
+          apiErr.textContent = 'Something went wrong. Please try again.';
+        }
+        apiErr.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Reserve my spot →';
+      }
+    } catch(e) {
+      apiErr.textContent = 'Network error. Please try again.';
+      apiErr.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Reserve my spot →';
+    }
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') handleJoin(); });
+</script>
+</body>
+</html>
